@@ -113,7 +113,7 @@ if(isset($_POST['delete'])){
 
 <script>
    document.querySelectorAll('.playlists .box-container .box .description').forEach(content => {
-      if(content.innerHTML.length > 100) content.innerHTML = content.innerHTML.slice(0, 100);
+      if(content.innerHTML.length > 100) content.innerHTML = content.innerHTML.slice(0, 40);
    });
 </script>
 

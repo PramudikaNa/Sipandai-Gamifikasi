@@ -208,7 +208,32 @@ if(isset($_POST['update_now'])){
             $total_comments = $select_comments->rowCount();
    ?>
    <div class="video-details">
-      <video src="uploaded_files/<?= $fetch_content['video']; ?>" class="video" poster="uploaded_files/<?= $fetch_content['thumb']; ?>" controls autoplay></video>
+      <?php
+      $video = $fetch_content['video'];
+      ?>
+
+      <?php if(filter_var($video, FILTER_VALIDATE_URL)): ?>
+
+         <!-- VIDEO DARI LINK (YouTube / Vimeo) -->
+         <iframe 
+            class="video"
+            src="<?= $video; ?>" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen>
+         </iframe>
+
+      <?php else: ?>
+
+         <!-- VIDEO FILE UPLOAD -->
+         <video 
+            src="uploaded_files/<?= $video; ?>" 
+            class="video" 
+            poster="uploaded_files/<?= $fetch_content['thumb']; ?>" 
+            controls autoplay>
+         </video>
+
+      <?php endif; ?>
       <form action="" method="post" class="flex">
          <div>
             <h3 class="title"><?= $fetch_content['title']; ?></h3>

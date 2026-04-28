@@ -23,7 +23,7 @@ if(isset($message)){
 
 <header class="header">
    <section class="flex">
-      <a href="/.,zip/project" class="logo">Tutor.</a>
+      <a href="/sipandai/home" class="logo">Tutor.</a>
       <form action="/sipandai/tutor/search-page" method="post" class="search-form">
          <input type="text" name="search" placeholder="search here..." required maxlength="100">
          <button type="submit" class="fas fa-search" name="search_btn"></button>

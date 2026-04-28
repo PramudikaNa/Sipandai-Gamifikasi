@@ -27,7 +27,7 @@ if(isset($message)){
 
    <section class="flex">
 
-      <a href="tutor/dashboard" class="logo">.SiPandai</a>
+      <a href="/sipandai/home" class="logo">.SiPandai</a>
 
       <form action="search_playlist" method="post" class="search-form">
          <input type="text" name="search_playlist" placeholder="search playlists..." required maxlength="100">
