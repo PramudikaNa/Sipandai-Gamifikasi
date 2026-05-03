@@ -69,3 +69,33 @@ toggleBtn.onclick = (e) =>{
       disableDarkMode();
    }
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+
+   // console.log("DOM siap");
+
+   const video = document.getElementById("videoPlayer");
+
+   // console.log("Video element:", video);
+
+   if (video) {
+      video.addEventListener("ended", function () {
+
+         const contentId = video.dataset.contentId;
+         const playlistId = video.dataset.playlistId;
+
+         console.log("Video selesai:", contentId);
+
+         fetch(`update_progress.php?content_id=${contentId}&playlist_id=${playlistId}`)
+         .then(() => {
+            console.log("completed");
+            location.reload();
+         });
+            // .then(response => console.log("Request terkirim"))
+            // .catch(error => console.log("Fetch error:", error));
+      });
+   } else {
+      console.log("Video tidak ditemukan");
+   }
+
+});

@@ -861,70 +861,124 @@ section{
    color: var(--main-color);
 }
 
-.watch-video .video-details{
+.watch-container {
+   display: flex;
+   gap: 20px;
+   align-items: flex-start;
+}
+
+.video-details {
+   flex: 3;
+}
+
+.playlist-progress {
+   flex: 1;
+   background: #fff;
+   padding: 15px;
+   border-radius: 10px;
+}
+
+.playlist-progress h3{
+   font-size: 1.7rem;
+   color: var(--black);
+   margin-bottom: 1rem;
+}
+
+.playlist-progress p {
+   margin: 8px 0;
+   font-size: 14px;
+}
+
+.playlist-progress i {
+   margin: 1rem 1rem 0;
+   font-size: 14px;
+}
+
+.playlist-progress a {
+   text-decoration: none;
+   color: #333;
+   pointer-events: auto;
+   cursor: pointer;
+   margin: 0 1rem;
+}
+
+.playlist-progress i,p:hover {
+   color: var(--main-color);
+}
+
+.playlist-progress .locked {
+   color: gray;
+}
+
+.playlist-progress .active {
+   color: var(--main-color);
+   font-weight: bold;
+}
+
+.watch-video .watch-container .video-details{
    background-color: var(--white);
    padding: 2rem;
    border-radius: .5rem;
 }
 
-.watch-video .video-details .video{
+.watch-video .watch-container .video-details .video{
    width: 100%;
    border-radius: .5rem;
    background: #000;
    height: 50rem;
 }
 
-.watch-video .video-details .title{
+.watch-video .watch-container .video-details .title{
    font-size: 2rem;
    color: var(--black);
    padding: 1.5rem 0;
 }
 
-.watch-video .video-details .info{
+.watch-video .watch-container .video-details .info{
    display: flex;
    gap: 3rem;
    padding-bottom: 1.5rem;
 }
 
-.watch-video .video-details .info p{
+.watch-video .watch-container .video-details .info p{
    font-size:1.6rem;
 }
 
-.watch-video .video-details .info p i{
+.watch-video .watch-container .video-details .info p i{
    margin-right: 1rem;
    color: var(--main-color);
 }
 
-.watch-video .video-details .info p span{
+.watch-video .watch-container .video-details .info p span{
    color: var(--light-color);
 }
 
-.watch-video .video-details .tutor{
+.watch-video .watch-container .video-details .tutor{
    padding: 2rem 0;
    display: flex;
    align-items: center;
    gap: 2rem;
 }
 
-.watch-video .video-details .tutor img{
+.watch-video .watch-container .video-details .tutor img{
    height: 7rem;
    width: 7rem;
    border-radius: 50%;
    object-fit: cover;
 }
 
-.watch-video .video-details .tutor h3{
+.watch-video .watch-container .video-details .tutor h3{
    font-size: 2rem;
    color: var(--black);
    margin-bottom: .2rem;
 }
 
-.watch-video .video-details .tutor span{
+.watch-video .watch-container .video-details .tutor span{
    color: var(--light-color);
    font-size: 1.5rem;
 }
 
-.watch-video .video-details .flex{
+.watch-video .watch-container .video-details .flex{
    display: flex;
    align-items: center;
    gap: 1.5rem;
@@ -932,45 +986,67 @@ section{
    border-bottom: var(--border);
 }
 
-.watch-video .video-details .flex a{
+.watch-video .watch-container .video-details .flex a{
    margin-top: 0;
 }
 
-.watch-video .video-details .flex button{
+.button-group {
+   display: flex;
+   align-items: center;
+   gap: 1rem;
+}
+
+.done-btn {
+   background-color: var(--main-color) !important;
+   color: var(--white);
+   border: none;
+   padding: 1rem 2rem;
+   border-radius: .5rem;
+   cursor: pointer;
+   font-size: 1.6rem;
+}
+
+.done-btn:hover{
+   background-color: var(--light-bg) !important;
+   color: var(--black);
+}
+
+.watch-video .watch-container .video-details .flex button{
    background-color: var(--light-bg);
    cursor: pointer;
    padding: 1rem 2.5rem;
    font-size: 2rem;
    border-radius: .5rem;
+   margin-left: 1rem;
 }
 
-.watch-video .video-details .flex button i{
+.watch-video .watch-container .video-details .flex button i{
    color: var(--black);
    margin-right: 1rem;
 }
 
-.watch-video .video-details .flex button span{
+.watch-video .watch-container .video-details .flex button span{
    color: var(--light-color);
 }
 
-.watch-video .video-details .flex button:hover{
-   background-color: var(--black);
+.watch-video .watch-container .video-details .flex button:hover{
+   background-color: var(--main-color);
 }
 
-.watch-video .video-details .flex button:hover i{
+.watch-video .watch-container .video-details .flex button:hover i{
    color: var(--white);
 }
 
-.watch-video .video-details .flex button:hover span{
+.watch-video .watch-container .video-details .flex button:hover span{
    color: var(--white);
 }
 
-.watch-video .video-details .description{
+.watch-video .watch-container .video-details .description{
    padding-top: 0.5rem;
    border-top: var(--border);
 }
 
-.watch-video .video-details .description p{
+.watch-video .watch-container .video-details .description p{
    line-height: 1.5;
    font-size: 1.7rem;
    color: var(--light-color);

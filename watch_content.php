@@ -192,6 +192,45 @@ if(isset($_POST['update_now'])){
          while($fetch_content = $select_content->fetch(PDO::FETCH_ASSOC)){
             $content_id = $fetch_content['id'];
 
+            $playlist_id = $fetch_content['playlist_id']; // tambahkan ini
+
+            // TRACKING PROGRESS (2)
+            $check_progress = $conn->prepare("SELECT * FROM progress WHERE user_id = ? AND content_id = ?");
+            $check_progress->execute([$user_id, $content_id]);
+
+            if($check_progress->rowCount() == 0){
+               $insert_progress = $conn->prepare("INSERT INTO progress (user_id, content_id, playlist_id, status) VALUES (?, ?, ?, ?) ");
+               $insert_progress->execute([$user_id, $content_id, $playlist_id, 'in_progress']);
+            }
+
+            $select_videos = $conn->prepare("SELECT id FROM content WHERE playlist_id = ? AND status = ? ORDER BY date ASC");
+            $select_videos->execute([$playlist_id, 'active']);
+
+            $allow_access = true;
+
+            while($video_row = $select_videos->fetch(PDO::FETCH_ASSOC)){
+
+               // stop saat ketemu video sekarang
+               if($video_row['id'] == $content_id){
+                  break;
+               }
+
+               $check_progress = $conn->prepare("SELECT status FROM progress WHERE user_id = ? AND content_id = ?");
+               $check_progress->execute([$user_id, $video_row['id']]);
+
+               $progress_data = $check_progress->fetch(PDO::FETCH_ASSOC);
+
+               if(!$progress_data || $progress_data['status'] != 'completed'){
+                  $allow_access = false;
+                  break;
+               }
+            }
+
+            if(!$allow_access){
+               echo '<p class="empty">🔒 Video ini terkunci. Selesaikan video sebelumnya terlebih dahulu.</p>';
+               exit;
+            }
+
             $select_likes = $conn->prepare("SELECT * FROM `likes` WHERE content_id = ?");
             $select_likes->execute([$content_id]);
             $total_likes = $select_likes->rowCount();  
@@ -207,85 +246,223 @@ if(isset($_POST['update_now'])){
             $select_comments->execute([$content_id]);
             $total_comments = $select_comments->rowCount();
    ?>
-   <div class="video-details">
-      <?php
-      $video = $fetch_content['video'];
-      ?>
+   <div class="watch-container">
+      <div class="video-details">
+         <?php
+         $video = $fetch_content['video'];
+         $is_link = filter_var($video, FILTER_VALIDATE_URL);
+         ?>
 
-      <?php if(filter_var($video, FILTER_VALIDATE_URL)): ?>
+         <?php if(filter_var($video, FILTER_VALIDATE_URL)): ?>
+            <!-- VIDEO DARI LINK (YouTube / Vimeo) -->
+            <iframe 
+               class="video"
+               src="<?= $video; ?>" 
+               frameborder="0" 
+               allowfullscreen>
+            </iframe>
 
-         <!-- VIDEO DARI LINK (YouTube / Vimeo) -->
-         <iframe 
-            class="video"
-            src="<?= $video; ?>" 
-            frameborder="0" 
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-            allowfullscreen>
-         </iframe>
+            <script>
+            function markComplete(){
+               fetch('update_progress.php?content_id=<?= $content_id ?>&playlist_id=<?= $playlist_id ?>')
+               .then(() => {alert('Video ditandai selesai'), location.reload()});
+            }
+            </script>
 
-      <?php else: ?>
+         <?php else: ?>
 
-         <!-- VIDEO FILE UPLOAD -->
-         <video 
-            src="uploaded_files/<?= $video; ?>" 
-            class="video" 
-            poster="uploaded_files/<?= $fetch_content['thumb']; ?>" 
-            controls autoplay>
-         </video>
+            <!-- VIDEO FILE UPLOAD -->
+            <video 
+               id="videoPlayer"
+               data-content-id="<?= $content_id ?>"
+               data-playlist-id="<?= $playlist_id ?>"
+               src="uploaded_files/<?= $video; ?>" 
+               class="video" 
+               poster="uploaded_files/<?= $fetch_content['thumb']; ?>" 
+               controls autoplay>
+            </video>
 
-      <?php endif; ?>
-      <form action="" method="post" class="flex">
-         <div>
-            <h3 class="title"><?= $fetch_content['title']; ?></h3>
-            <div class="info">
-               <p><i class="fas fa-calendar"></i><span><?= $fetch_content['date']; ?></span></p>
-               <p><i class="fas fa-heart"></i><span><?= $total_likes; ?></span></p>
-               <p><i class="fas fa-comment"></i><span><?= $total_comments; ?></span></p>
+         <?php endif; ?>
+         <form action="watch-content?get_id=<?= $content_id ?>" method="post" class="flex">
+            <div>
+               <h3 class="title"><?= $fetch_content['title']; ?></h3>
+               <div class="info">
+                  <p><i class="fas fa-calendar"></i><span><?= $fetch_content['date']; ?></span></p>
+                  <p><i class="fas fa-heart"></i><span><?= $total_likes; ?></span></p>
+                  <p><i class="fas fa-comment"></i><span><?= $total_comments; ?></span></p>
+               </div>
+            </div>
+
+            <div class="buttons-group">
+               <input type="hidden" name="content_id" value="<?= $content_id; ?>">
+
+               <?php if($verify_likes->rowCount() > 0){ ?>
+                  <button type="submit" name="like_content"><i class="fas fa-heart"></i><span>liked</span></button>
+                  <?php
+                  }else{
+                  ?>
+                  <button type="submit" name="like_content"><i class="far fa-heart"></i><span>like</span></button>
+               <?php } ?>
+
+               <!-- <button type="button" onclick="markComplete()" class="inline-btn">done</button> -->
+
+               <?php
+               $check_done = $conn->prepare("SELECT status FROM progress WHERE user_id = ? AND content_id = ?");
+               $check_done->execute([$user_id, $content_id]);
+               $done_status = $check_done->fetch(PDO::FETCH_ASSOC);
+               ?>
+
+               <?php if($is_link): ?>
+                  <button 
+                     type="button"
+                     onclick="markComplete()"
+                     class="done-btn"
+                     <?= ($done_status && $done_status['status'] == 'completed') ? 'disabled' : '' ?>
+                  >
+                     <?= ($done_status && $done_status['status'] == 'completed') ? '✔ Completed' : '✔ Done' ?>
+                  </button>
+               <?php endif; ?>
+            </div>
+            
+         </form>
+         <div class="tutor">
+            <img src="uploaded_files/<?= $fetch_tutor['image']; ?>" alt="">
+            <div>
+               <form action="tutor-profile" method="post">
+                  <input type="hidden" name="tutor_name" value="<?= $fetch_tutor['name']; ?>">
+                  <button type="submit" name="tutor_fetch" style="background:none;border:none;padding:0;">
+                     <h3><?= $fetch_tutor['name']; ?></h3>
+                  </button>
+               </form>
+               <span><?= $fetch_tutor['profession']; ?></span>
+            </div>
+            <!-- <form action="" method="post">
+            <input type="hidden" name="content_id" value="<?= $content_id; ?>">
+            <a href="playlist?get_id=<?= $fetch_content['playlist_id']; ?>" class="inline-btn">view playlist</a>
+         </form> -->
+         </div>
+         
+         <!-- <form action="tutor_profile.php" method="post">
+               <input type="hidden" name="tutor_email" value="<?= $fetch_tutor['email']; ?>">
+               <input type="submit" value="view profile" name="tutor_fetch" class="inline-btn">
+         </form> -->
+         <div class="description"><p><?= $fetch_content['description']; ?></p></div>
+      </div>
+   
+      <div class="playlist-progress">
+
+         <h3>Progress Belajar</h3>
+
+         <?php
+         $total = 0;
+         $done = 0;
+
+         $select_all = $conn->prepare("SELECT id FROM content WHERE playlist_id = ? AND status = ?");
+         $select_all->execute([$playlist_id, 'active']);
+
+         while($row = $select_all->fetch(PDO::FETCH_ASSOC)){
+            $total++;
+
+            $cp = $conn->prepare("SELECT status FROM progress WHERE user_id = ? AND content_id = ?");
+            $cp->execute([$user_id, $row['id']]);
+            $pd = $cp->fetch(PDO::FETCH_ASSOC);
+
+            if($pd && $pd['status'] == 'completed'){
+               $done++;
+            }
+         }
+
+         $percent = $total > 0 ? ($done / $total) * 100 : 0;
+         ?>
+
+         <!-- PROGRESS BAR -->
+         <div style="background:#ddd; border-radius:10px; margin-bottom:10px;">
+            <div style="width:<?= $percent ?>%; background:#2293f0; color:white; padding:5px;">
+               <?= round($percent) ?>%
             </div>
          </div>
-         <input type="hidden" name="content_id" value="<?= $content_id; ?>">
+
+         <!-- LIST VIDEO -->
          <?php
-               if($verify_likes->rowCount() > 0){
-            ?>
-            <button type="submit" name="like_content"><i class="fas fa-heart"></i><span>liked</span></button>
+         $select_videos = $conn->prepare("SELECT * FROM content WHERE playlist_id = ? AND status = ? ORDER BY date ASC");
+         $select_videos->execute([$playlist_id, 'active']);
+
+         $videos = $select_videos->fetchAll(PDO::FETCH_ASSOC);
+
+         foreach($videos as $index => $video_row): ?>
+
             <?php
-            }else{
+               $vid_id = $video_row['id'];
+
+               $check_progress = $conn->prepare("SELECT status FROM progress WHERE user_id = ? AND content_id = ?");
+               $check_progress->execute([$user_id, $vid_id]);
+
+               $progress = $check_progress->fetch(PDO::FETCH_ASSOC);
+               $status = $progress ? $progress['status'] : 'not_started';
             ?>
-            <button type="submit" name="like_content"><i class="far fa-heart"></i><span>like</span></button>
-            <?php
-               }
-         ?>
-      </form>
-      <div class="tutor">
-         <img src="uploaded_files/<?= $fetch_tutor['image']; ?>" alt="">
-         <div>
-            <form action="tutor-profile" method="post">
-               <input type="hidden" name="tutor_name" value="<?= $fetch_tutor['name']; ?>">
-               <button type="submit" name="tutor_fetch" style="background:none;border:none;padding:0;">
-                  <h3><?= $fetch_tutor['name']; ?></h3>
-               </button>
-            </form>
-            <span><?= $fetch_tutor['profession']; ?></span>
-         </div>
-         <!-- <form action="" method="post">
-         <input type="hidden" name="content_id" value="<?= $content_id; ?>">
-         <a href="playlist?get_id=<?= $fetch_content['playlist_id']; ?>" class="inline-btn">view playlist</a>
-      </form> -->
+
+            <?php if($status == 'completed'): ?>
+               <p><i class="fas fa-check">
+                  <a 
+                     class="<?= ($vid_id == $content_id) ? 'active' : '' ?>" 
+                     href="<?= BASE_URL ?>index.php?url=watch-content&get_id=<?= $vid_id ?>">
+                     <?= $video_row['title']; ?>
+                  </a></i>
+               </p>
+
+            <?php elseif($vid_id == $content_id): ?>
+
+               <p><i class="fas fa-play">
+                  <a href="<?= BASE_URL ?>index.php?url=watch-content&get_id=<?= $vid_id ?>">
+                     <?= $video_row['title']; ?></a></i>
+               </p>
+            <?php else: ?>
+               <?php
+                  $locked = false;
+
+                  if($index > 0){
+                     $prev_video = $videos[$index - 1]['id'];
+
+                     $cp = $conn->prepare("SELECT status FROM progress WHERE user_id = ? AND content_id = ?");
+                     $cp->execute([$user_id, $prev_video]);
+
+                     $pd = $cp->fetch(PDO::FETCH_ASSOC);
+
+                     if(!$pd || $pd['status'] != 'completed'){
+                        $locked = true;
+                     }
+                  }
+               ?>
+
+               <?php if($locked): ?>
+
+                  <p class="locked"><i class="fas fa-lock">
+                     <a href="<?= BASE_URL ?>index.php?url=watch-content&get_id=<?= $vid_id ?>">
+                        <?= $video_row['title']; ?></a></i>
+                  </p>
+
+               <?php else: ?>
+
+                  <p><i class="fas fa-play">
+                     <a href="watch-content?get_id=<?= $vid_id ?>">
+                        <?= $video_row['title']; ?>
+                     </a></i>
+                  </p>
+
+               <?php endif; ?>
+
+            <?php endif; ?>
+
+         <?php endforeach; ?>
       </div>
-      
-      <!-- <form action="tutor_profile.php" method="post">
-            <input type="hidden" name="tutor_email" value="<?= $fetch_tutor['email']; ?>">
-            <input type="submit" value="view profile" name="tutor_fetch" class="inline-btn">
-      </form> -->
-      <div class="description"><p><?= $fetch_content['description']; ?></p></div>
    </div>
+
    <?php
          }
       }else{
          echo '<p class="empty">no videos added yet!</p>';
       }
    ?>
-
 </section>
 
 <!-- watch video section ends -->

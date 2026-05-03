@@ -1,5 +1,5 @@
 <?php
-   $db_name = 'mysql:host=localhost;dbname=playlist_course_db';
+   $db_name = 'mysql:host=localhost;dbname=sipejar_db';
    $user_name = 'root';
    $user_password = '';
 

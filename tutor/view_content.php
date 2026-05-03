@@ -127,12 +127,15 @@ if(isset($_POST['delete_comment'])){
             </video>
 
          <?php endif; ?>
-         <div class="date"><i class="fas fa-calendar"></i><span><?= $fetch_content['date']; ?></span></div>
-         <div class="date"><i class="fas fa-heart"></i><span><?= $total_likes; ?></span></div>
-         <div class="date"><i class="fas fa-comment"></i><span><?= $total_comments; ?></span></div>
+         <div class="title"><span><?= $fetch_content['title'] ?></span></div>
+         <div class="info flex">
+            <div class="date"><i class="fas fa-calendar"></i><span><?= $fetch_content['date']; ?></span></div>
+            <div class="date"><i class="fas fa-heart"></i><span><?= $total_likes; ?></span></div>
+            <div class="date"><i class="fas fa-comment"></i><span><?= $total_comments; ?></span></div>
+         </div>
+         <div class="description"><?= $fetch_content['description']; ?></div>
       </div>
       
-      <div class="description"><?= $fetch_content['description']; ?></div>
       <form action="" method="post">
          <div class="flex-btn">
             <input type="hidden" name="video_id" value="<?= $video_id; ?>">

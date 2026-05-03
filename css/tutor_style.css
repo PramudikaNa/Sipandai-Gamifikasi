@@ -874,17 +874,21 @@ section{
    height: 50rem;
 }
 
-.view-content .container .date{
+.view-content .container .info {
+   display: flex;
+}
+
+.view-content .container .info .date{
    padding:1rem 0;
    font-size: 1.7rem;
 }
 
-.view-content .container .date i{
+.view-content .container .info .date i{
    margin-right: 1rem;
    color: var(--main-color);
 }
 
-.view-content .container .date span{
+.view-content .container .info .date span{
    color: var(--light-color);
 }
 

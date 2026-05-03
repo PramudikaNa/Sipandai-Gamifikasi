@@ -72,7 +72,7 @@ CREATE TABLE `content` (
   `playlist_id` varchar(20) NOT NULL,
   `title` varchar(100) NOT NULL,
   `description` varchar(1000) NOT NULL,
-  `video` varchar(100) NOT NULL,
+  `video` varchar(255) NOT NULL,
   `thumb` varchar(100) NOT NULL,
   `date` timestamp NOT NULL DEFAULT current_timestamp(),
   `status` varchar(20) NOT NULL DEFAULT 'deactive'
@@ -137,6 +137,23 @@ CREATE TABLE `users` (
   `image` varchar(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 COMMIT;
+
+-- progress
+CREATE TABLE progress (
+  user_id VARCHAR(20),
+  content_id VARCHAR(20),
+  playlist_id VARCHAR(20),
+  status ENUM('not_started','in_progress','completed') DEFAULT 'not_started',
+  last_watched TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(user_id, content_id)
+);
+
+-- history playlist
+CREATE TABLE playlist_completion (
+  user_id VARCHAR(20),
+  playlist_id VARCHAR(20),
+  completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
