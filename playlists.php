@@ -51,7 +51,7 @@ if(isset($_COOKIE['user_id'])){
          <div class="tutor">
             <img src="uploaded_files/<?= $fetch_tutor['image']; ?>" alt="">
             <div>
-               <form action="tutor_profile.php" method="post">
+               <form action="tutor-profile" method="post">
                <input type="hidden" name="tutor_name" value="<?= $fetch_tutor['name']; ?>">
                <button type="submit" name="tutor_fetch" style="background:none;border:none;padding:0;">
                   <h3><?= $fetch_tutor['name']; ?></h3>

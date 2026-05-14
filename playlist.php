@@ -39,6 +39,46 @@ if(isset($_POST['save_list'])){
       $insert_bookmark = $conn->prepare("INSERT INTO `bookmark`(user_id, playlist_id) VALUES(?,?)");
       $insert_bookmark->execute([$user_id, $list_id]);
       $message[] = 'playlist saved!';
+      // total bookmark user
+      $count_bookmark = $conn->prepare("
+         SELECT COUNT(*) as total
+         FROM bookmark
+         WHERE user_id = ?
+      ");
+
+      $count_bookmark->execute([$user_id]);
+      $bookmark_data = $count_bookmark->fetch(PDO::FETCH_ASSOC);
+      $total_bookmark = $bookmark_data['total'];
+
+      // badge collector
+      if($total_bookmark >= 10){
+
+         $badge_name = 'Collector';
+         $badge_icon = '🔖';
+
+         $check_badge = $conn->prepare("
+            SELECT * FROM achievements
+            WHERE user_id = ?
+            AND badge_name = ?
+         ");
+
+         $check_badge->execute([$user_id, $badge_name]);
+
+         if($check_badge->rowCount() == 0){
+
+            $insert_badge = $conn->prepare("
+               INSERT INTO achievements
+               (user_id, badge_name, badge_icon)
+               VALUES (?, ?, ?)
+            ");
+
+            $insert_badge->execute([
+               $user_id,
+               $badge_name,
+               $badge_icon
+            ]);
+         }
+      }
    }
 }
 ?>
@@ -141,7 +181,57 @@ if(isset($_POST['save_list'])){
 </section>
 
 <!-- playlist section ends -->
+ <?php if(isset($playlist_id)){ ?>
 
+<section class="playlist-progress-main">
+
+   <div class="row">
+
+      <div class="col">
+
+         <h3>Progress Belajar</h3>
+
+         <?php
+         $total = 0;
+         $done = 0;
+
+         $select_all = $conn->prepare("SELECT id FROM content WHERE playlist_id = ? AND status = ?");
+         $select_all->execute([$playlist_id, 'active']);
+
+         while($row = $select_all->fetch(PDO::FETCH_ASSOC)){
+
+            $total++;
+
+            $cp = $conn->prepare("SELECT status FROM progress WHERE user_id = ? AND content_id = ?");
+            $cp->execute([$user_id, $row['id']]);
+
+            $pd = $cp->fetch(PDO::FETCH_ASSOC);
+
+            if($pd && $pd['status'] == 'completed'){
+               $done++;
+            }
+         }
+
+         $percent = $total > 0 ? ($done / $total) * 100 : 0;
+         ?>
+
+         <div class="playlist-progress-bar-bg">
+            <div class="playlist-progress-bar-fill" style="width: <?= $percent; ?>%;">
+               <?= round($percent); ?>%
+            </div>
+         </div>
+
+         <p class="playlist-progress-info">
+            <?= $done; ?> dari <?= $total; ?> video selesai
+         </p>
+
+      </div>
+
+   </div>
+
+</section>
+
+<?php } ?>
 <!-- videos container section starts  -->
 
 <section class="videos-container">
@@ -151,7 +241,7 @@ if(isset($_POST['save_list'])){
    <div class="box-container">
 
       <?php
-         $select_content = $conn->prepare("SELECT * FROM `content` WHERE playlist_id = ? AND status = ? ORDER BY date DESC");
+         $select_content = $conn->prepare("SELECT * FROM `content` WHERE playlist_id = ? AND status = ? ORDER BY date ASC");
          $select_content->execute([$get_id, 'active']);
          if($select_content->rowCount() > 0){
             while($fetch_content = $select_content->fetch(PDO::FETCH_ASSOC)){  

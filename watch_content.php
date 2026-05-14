@@ -52,6 +52,52 @@ if(isset($_POST['like_content'])){
          $insert_likes->execute([$like_id, $user_id, $tutor_id, $content_id]);
 
          $message[] = 'added to likes!';
+
+         // total likes user
+         $count_likes = $conn->prepare("
+            SELECT COUNT(*) as total
+            FROM likes
+            WHERE user_id = ?
+         ");
+
+         $count_likes->execute([$user_id]);
+
+         $likes_data = $count_likes->fetch(PDO::FETCH_ASSOC);
+
+         $total_likes = $likes_data['total'];
+
+
+         // badge like "Supporter
+         if($total_likes >= 10){
+
+            $badge_name = 'Supporter';
+            $badge_icon = '❤️';
+
+            $check_badge = $conn->prepare("
+               SELECT * FROM achievements
+               WHERE user_id = ?
+               AND badge_name = ?
+            ");
+
+            $check_badge->execute([$user_id, $badge_name]);
+
+            if($check_badge->rowCount() == 0){
+
+               $insert_badge = $conn->prepare("
+                  INSERT INTO achievements
+                  (user_id, badge_name, badge_icon)
+                  VALUES (?, ?, ?)
+               ");
+
+               $insert_badge->execute([
+                  $user_id,
+                  $badge_name,
+                  $badge_icon
+               ]);
+
+            }
+
+         }
       }
    }else{
       $message[] = 'please login first!';
@@ -85,8 +131,50 @@ if(isset($_POST['add_comment'])){
             $insert_comment = $conn->prepare("INSERT INTO `comments`(id, content_id, user_id, tutor_id, comment) VALUES(?,?,?,?,?)");
             $insert_comment->execute([$id, $content_id, $user_id, $tutor_id, $comment_box]);
             $message[] = 'new comment added!';
-         }
+            // total comment user
+            $count_comment = $conn->prepare("
+               SELECT COUNT(*) as total
+               FROM comments
+               WHERE user_id = ?
+            ");
 
+            $count_comment->execute([$user_id]);
+
+            $comment_data = $count_comment->fetch(PDO::FETCH_ASSOC);
+
+            $total_comment = $comment_data['total'];
+
+
+            // badge active commenter
+            if($total_comment >= 10){
+
+               $badge_name = 'Active Commenter';
+               $badge_icon = '💬';
+
+               $check_badge = $conn->prepare("
+                  SELECT * FROM achievements
+                  WHERE user_id = ?
+                  AND badge_name = ?
+               ");
+
+               $check_badge->execute([$user_id, $badge_name]);
+
+               if($check_badge->rowCount() == 0){
+
+                  $insert_badge = $conn->prepare("
+                     INSERT INTO achievements
+                     (user_id, badge_name, badge_icon)
+                     VALUES (?, ?, ?)
+                  ");
+
+                  $insert_badge->execute([
+                     $user_id,
+                     $badge_name,
+                     $badge_icon
+                  ]);
+               }
+            }
+         }
       }else{
          $message[] = 'something went wrong!';
       }
@@ -316,10 +404,10 @@ if(isset($_POST['update_now'])){
                   <button 
                      type="button"
                      onclick="markComplete()"
-                     class="done-btn"
+                     class="done-btn <?= ($done_status && $done_status['status'] == 'completed') ? 'completed' : '' ?>"
                      <?= ($done_status && $done_status['status'] == 'completed') ? 'disabled' : '' ?>
                   >
-                     <?= ($done_status && $done_status['status'] == 'completed') ? '✔ Completed' : '✔ Done' ?>
+                     Done
                   </button>
                <?php endif; ?>
             </div>
@@ -349,7 +437,7 @@ if(isset($_POST['update_now'])){
          <div class="description"><p><?= $fetch_content['description']; ?></p></div>
       </div>
    
-      <div class="playlist-progress">
+      <div class="watch-playlist-progress">
 
          <h3>Progress Belajar</h3>
 
@@ -376,8 +464,8 @@ if(isset($_POST['update_now'])){
          ?>
 
          <!-- PROGRESS BAR -->
-         <div style="background:#ddd; border-radius:10px; margin-bottom:10px;">
-            <div style="width:<?= $percent ?>%; background:#2293f0; color:white; padding:5px;">
+         <div class="watch-progress-bar-bg">
+            <div class="watch-progress-bar-fill" style="width:<?= $percent ?>%;">
                <?= round($percent) ?>%
             </div>
          </div>

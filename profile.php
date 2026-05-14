@@ -60,7 +60,132 @@ $total_bookmarked = $select_bookmark->fetchColumn();
          <img src="uploaded_files/<?= $fetch_profile['image']; ?>" alt="">
          <h3><?= $fetch_profile['name']; ?></h3>
          <p>student</p>
+         <!-- <div class="flex">
+            <p class="user-level">
+               Level <?= $fetch_profile['level']; ?>
+            </p>
+            <p class="xp-text">
+               <?= $current_xp - $xp_start; ?>/100 XP
+            </p>
+         </div> -->
          <a href="update" class="inline-btn">update profile</a>
+      </div>
+
+      <div class="user">
+         <?php
+         $current_xp = $fetch_profile['xp'];
+
+         $xp_start = floor($current_xp / 100) * 100;
+         $xp_end = $xp_start + 100;
+
+         $xp_progress = (($current_xp - $xp_start) / 100) * 100;
+         ?>
+         <div class="xp-bar-bg">
+            <div class="xp-bar-fill" style="width: <?= $xp_progress; ?>%;"></div>
+         </div>
+         <div class="flex">
+            <p class="user-level">Level <?= $fetch_profile['level'] ?></p>
+            <p class="xp-text"><?= $current_xp - $xp_start; ?>/100 XP</p>
+         </div>
+      </div>
+
+      <div class="achievement-box">
+         <h3>Achievements</h3>
+         <div class="achievement-container">
+            <?php
+            $select_badges = $conn->prepare("
+               SELECT * FROM achievements
+               WHERE user_id = ?
+               ORDER BY earned_at DESC
+            ");
+
+            $select_badges->execute([$user_id]);
+
+            if($select_badges->rowCount() > 0){
+
+               while($badge = $select_badges->fetch(PDO::FETCH_ASSOC)){
+            ?>
+
+            <div class="achievement-item">
+               <span><?= $badge['badge_icon']; ?></span>
+               <p><?= $badge['badge_name']; ?></p>
+            </div>
+
+            <?php
+               }
+
+            }else{
+               echo '<p class="empty">No achievements yet!</p>';
+            }
+            ?>
+         </div>
+      </div>
+      <?php
+
+         // completed videos
+         $count_completed = $conn->prepare("
+            SELECT COUNT(*) as total
+            FROM progress
+            WHERE user_id = ?
+            AND status = 'completed'
+         ");
+
+         $count_completed->execute([$user_id]);
+
+         $completed_videos = $count_completed->fetch(PDO::FETCH_ASSOC)['total'];
+
+
+         // completed playlists
+         $count_playlist = $conn->prepare("
+            SELECT COUNT(*) as total
+            FROM playlist_completion
+            WHERE user_id = ?
+         ");
+
+         $count_playlist->execute([$user_id]);
+
+         $completed_playlists = $count_playlist->fetch(PDO::FETCH_ASSOC)['total'];
+
+         // achievements
+         $count_achievement = $conn->prepare("
+            SELECT COUNT(*) as total
+            FROM achievements
+            WHERE user_id = ?
+         ");
+
+         $count_achievement->execute([$user_id]);
+
+         $total_achievements = $count_achievement->fetch(PDO::FETCH_ASSOC)['total'];
+
+         ?>
+      <div class="box-container">
+         <div class="box">
+            <div class="flex">
+               <i class="fas fa-trophy"></i>
+               <div>
+                  <h3><?= $total_achievements; ?></h3>
+                  <span>total achievements</span>
+               </div>
+            </div>
+         </div>
+         <div class="box">
+            <div class="flex">
+               <i class="fas fa-layer-group"></i>
+               <div>
+                  <h3><?= $completed_playlists; ?></h3>
+                  <span>completed playlist</span>
+               </div>
+            </div>
+         </div>
+         <div class="box">
+            <div class="flex">
+               <i class="fas fa-video"></i>
+               <div>
+                  <h3><?= $completed_videos; ?></h3>
+                  <span>completed videos</span>
+               </div>
+            </div>
+         </div>
       </div>
 
       <div class="box-container">

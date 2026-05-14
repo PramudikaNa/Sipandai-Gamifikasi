@@ -40,7 +40,8 @@ if(isset($_POST['submit'])){
    $rename = unique_id().'.'.$ext;
    $image_size = $_FILES['image']['size'];
    $image_tmp_name = $_FILES['image']['tmp_name'];
-   $image_folder = '../uploaded_files/'.$rename;
+
+   $image_folder = __DIR__ . '/../uploaded_files/' . $rename;
 
    if(!empty($image)){
       if($image_size > 2000000){
@@ -48,13 +49,19 @@ if(isset($_POST['submit'])){
       }else{
          $update_image = $conn->prepare("UPDATE `playlist` SET thumb = ? WHERE id = ?");
          $update_image->execute([$rename, $get_id]);
-         move_uploaded_file($image_tmp_name, $image_folder);
-         if($old_image != '' AND $old_image != $rename){
-            unlink('../uploaded_files/'.$old_image);
+         if(move_uploaded_file($image_tmp_name, $image_folder)){
+            $old_file = __DIR__ . '/../uploaded_files/' . $old_image;
+            if($old_image != '' && $old_image != $rename && file_exists($old_file)){
+               unlink($old_file);
+            }
+            $message[] = 'playlist updated!';
+         }else{
+            $message[] = 'failed to upload image!';
          }
       }
+   }else{
+      $message[] = 'playlist updated!';
    } 
-   $message[] = 'playlist updated!';  
 }
 
 if(isset($_POST['delete'])){
@@ -63,7 +70,10 @@ if(isset($_POST['delete'])){
    $delete_playlist_thumb = $conn->prepare("SELECT * FROM `playlist` WHERE id = ? LIMIT 1");
    $delete_playlist_thumb->execute([$delete_id]);
    $fetch_thumb = $delete_playlist_thumb->fetch(PDO::FETCH_ASSOC);
-   unlink('../uploaded_files/'.$fetch_thumb['thumb']);
+   $thumb_file = __DIR__ . '/../uploaded_files/' . $fetch_thumb['thumb'];
+   if(file_exists($thumb_file)){
+      unlink($thumb_file);
+   }
    $delete_bookmark = $conn->prepare("DELETE FROM `bookmark` WHERE playlist_id = ?");
    $delete_bookmark->execute([$delete_id]);
    $delete_playlist = $conn->prepare("DELETE FROM `playlist` WHERE id = ?");

@@ -32,16 +32,18 @@ if(isset($_COOKIE['user_id'])){
 <!-- playlists section starts  -->
 
 <section class="playlists">
-
-   <h1 class="heading">search results</h1>
-
-   <div class="box-container">
-
       <?php
          if(isset($_POST['search_playlist']) or isset($_POST['search_playlist_btn'])){
          $search_playlist = $_POST['search_playlist'];
-         $select_playlists = $conn->prepare("SELECT * FROM `playlist` WHERE title LIKE '%{$search_playlist}%' AND status = ?");
-         $select_playlists->execute(['active']);
+         $search_playlist = filter_var($search_playlist, FILTER_SANITIZE_SPECIAL_CHARS);
+
+         $select_playlists = $conn->prepare("
+            SELECT * FROM `playlist`
+            WHERE title LIKE ?
+            AND status = ?
+         ");
+
+         $select_playlists->execute(["%{$search_playlist}%", 'active']);
          if($select_playlists->rowCount() > 0){
             while($fetch_playlist = $select_playlists->fetch(PDO::FETCH_ASSOC)){
                $playlist_id = $fetch_playlist['id'];
@@ -50,6 +52,13 @@ if(isset($_COOKIE['user_id'])){
                $select_tutor->execute([$fetch_playlist['tutor_id']]);
                $fetch_tutor = $select_tutor->fetch(PDO::FETCH_ASSOC);
       ?>
+
+   <h1 class="heading">
+      search results for "<?= $search_playlist; ?>"
+   </h1>
+
+   <div class="box-container">
+
       <div class="box">
          <div class="tutor">
             <img src="uploaded_files/<?= $fetch_tutor['image']; ?>" alt="">
@@ -58,9 +67,25 @@ if(isset($_COOKIE['user_id'])){
                <span><?= $fetch_playlist['date']; ?></span>
             </div>
          </div>
-         <img src="uploaded_files/<?= $fetch_playlist['thumb']; ?>" class="thumb" alt="">
-         <h3 class="title"><?= $fetch_playlist['title']; ?></h3>
-         <a href="playlist?get_id=<?= $playlist_id; ?>" class="inline-btn">view playlist</a>
+         <?php
+            $select_videos = $conn->prepare("SELECT * FROM `content` WHERE playlist_id = ? ");
+
+            $select_videos->execute([$playlist_id]);
+
+            $total_videos = $select_videos->rowCount();
+         ?>
+
+         <a href="playlist?get_id=<?= $playlist_id; ?>" class="playlist-card">
+
+            <div class="thumb">
+               <span><?= $total_videos; ?></span>
+
+               <img src="uploaded_files/<?= $fetch_playlist['thumb']; ?>" alt="">
+            </div>
+
+            <h3 class="title"><?= $fetch_playlist['title']; ?></h3>
+
+         </a>
       </div>
       <?php
          }
@@ -77,15 +102,6 @@ if(isset($_COOKIE['user_id'])){
 </section>
 
 <!-- playlists section ends -->
-
-
-
-
-
-
-
-
-
 
 <?php include 'components/footer.php'; ?>
 

@@ -24,8 +24,9 @@ if(isset($message)){
 <header class="header">
    <section class="flex">
       <a href="/sipandai/home" class="logo">Tutor.</a>
+      
       <form action="/sipandai/tutor/search-page" method="post" class="search-form">
-         <input type="text" name="search" placeholder="search here..." required maxlength="100">
+         <input type="text" name="search" placeholder="search your content..." required maxlength="100">
          <button type="submit" class="fas fa-search" name="search_btn"></button>
       </form>
 
@@ -60,9 +61,10 @@ if(isset($message)){
 
    <div class="profile">
          <img src="../uploaded_files/<?= $fetch_profile['image']; ?>" alt="">
-         <h3><?= $fetch_profile['name']; ?></h3>
+         <h3><a href="/sipandai/tutor/profile"><?= $fetch_profile['name']; ?></a></h3>
+         <!-- <h3><?= $fetch_profile['name']; ?></h3> -->
          <span><?= $fetch_profile['profession']; ?></span>
-         <a href="/sipandai/tutor/profile" class="btn">view profile</a>
+         <!-- <a href="/sipandai/tutor/profile" class="btn">view profile</a> -->
       </div>
 
    <nav class="navbar">

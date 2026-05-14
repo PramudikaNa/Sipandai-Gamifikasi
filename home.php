@@ -49,17 +49,59 @@ $total_bookmarked = $select_bookmark->rowCount();
       <?php
          if($user_id != ''){
       ?>
-      <!-- <div class="box">
-         <h3 class="title">likes and comments</h3>
-         <p>total likes : <span><?= $total_likes; ?></span></p>
-         <a href="likes" class="inline-btn">view likes</a>
-         <p>total comments : <span><?= $total_comments; ?></span></p>
-         <a href="comments" class="inline-btn">view comments</a>
-         <p>saved playlist : <span><?= $total_bookmarked; ?></span></p>
-         <a href="bookmark" class="inline-btn">view bookmark</a>
-      </div> -->
+      <?php
+
+         // completed videos
+         $count_completed = $conn->prepare("
+            SELECT COUNT(*) as total
+            FROM progress
+            WHERE user_id = ?
+            AND status = 'completed'
+         ");
+
+         $count_completed->execute([$user_id]);
+
+         $completed_videos = $count_completed->fetch(PDO::FETCH_ASSOC)['total'];
+
+
+         // completed playlists
+         $count_playlist = $conn->prepare("
+            SELECT COUNT(*) as total
+            FROM playlist_completion
+            WHERE user_id = ?
+         ");
+
+         $count_playlist->execute([$user_id]);
+
+         $completed_playlists = $count_playlist->fetch(PDO::FETCH_ASSOC)['total'];
+
+
+         // achievements
+         $count_achievement = $conn->prepare("
+            SELECT COUNT(*) as total
+            FROM achievements
+            WHERE user_id = ?
+         ");
+
+         $count_achievement->execute([$user_id]);
+
+         $total_achievements = $count_achievement->fetch(PDO::FETCH_ASSOC)['total'];
+
+      ?>
 
       <div class="box-container">
+         <div class="box">
+            <h3><?= $total_achievements ?></h3>
+            <p>total achievements</p>
+         </div>
+         <div class="box">
+            <h3><?= $completed_playlists ?></h3>
+            <p>completed playlists</p>
+         </div>
+         <div class="box">
+            <h3><?= $completed_videos ?></h3>
+            <p>completed videos</p>
+         </div>
 
          <div class="box">
             <h3><?= $total_likes; ?></h3>

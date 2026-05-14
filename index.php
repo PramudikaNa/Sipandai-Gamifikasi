@@ -25,6 +25,9 @@ switch($url){
     case 'playlists':
        require 'playlists.php';
        break;
+    case 'leaderboard':
+       require 'leaderboard.php';
+       break;
     case 'likes':
        require 'likes.php';
        break;
@@ -37,8 +40,8 @@ switch($url){
     case 'register':
        require 'register.php';
        break;
-    case 'search-source':
-       require 'search_source.php';
+    case 'search-playlist':
+       require 'search_playlist.php';
        break;
     case 'search-tutor':
        require 'search_tutor.php';

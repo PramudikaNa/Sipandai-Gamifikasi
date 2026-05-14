@@ -35,7 +35,7 @@ if(isset($_COOKIE['user_id'])){
 
    <h1 class="heading">expert tutors</h1>
 
-   <form action="search_tutor" method="post" class="search-tutor">
+   <form action="search-tutor" method="post" class="search-tutor">
       <input type="text" name="search_tutor" maxlength="100" placeholder="search tutor..." required>
       <button type="submit" name="search_tutor_btn" class="fas fa-search"></button>
    </form>

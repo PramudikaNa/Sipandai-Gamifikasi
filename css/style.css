@@ -44,7 +44,7 @@ html{
 
 body{
    background-color: var(--light-bg);
-   padding-left: 30rem;
+   padding-left: 25rem;
 }
 
 body.dark{
@@ -188,7 +188,7 @@ section{
 }
 
 .header .flex{
-   padding: 1.5rem 2rem;
+   padding: 1.5rem 2rem 0.5rem 2rem;
    position: relative;
    display: flex;
    align-items: center;
@@ -290,7 +290,7 @@ section{
    position: fixed;
    top: 0; left: 0;
    height: 100vh;
-   width: 30rem;
+   width: 25rem;
    background-color: var(--white);
    border-right: var(--border);
    z-index: 1200;
@@ -336,9 +336,32 @@ section{
    margin-bottom: .5rem;
 }
 
-.side-bar .profile h3{
+.side-bar .profile h3 {
    font-size: 2rem;
    color: var(--black);
+}
+
+.side-bar .profile a{
+   color: var(--black);
+}
+
+.side-bar .profile .flex {
+   justify-content: center;
+   display: flex;
+   gap: 2rem;
+}
+
+.side-bar .profile .flex-btn{
+   display: grid;
+   grid-template-columns: 1fr;
+}
+
+.side-bar .profile .flex-btn a{
+   color: white;
+}
+
+.side-bar .profile .flex p{
+   font-size: 1.5rem;
 }
 
 .side-bar .profile span{
@@ -686,6 +709,7 @@ section{
    flex-wrap: wrap;
    padding: 2rem;
    background-color: var(--white);
+   border-radius: .5rem;
 }
 
 .playlist .row .col{
@@ -707,12 +731,6 @@ section{
 }
 
 .playlist .row .col .flex .save-list button{
-   /* font-size: 2rem;
-   border-radius: .5rem;
-   background-color: var(--light-bg);
-   padding: 1.2rem 2.5rem;
-   cursor: pointer;
-   margin-bottom: 2rem; */
    border-radius: .5rem;
    padding: .5rem 1rem;
    font-size: 1.8rem;
@@ -723,7 +741,7 @@ section{
 }
 
 .playlist .row .col .save-list button i{
-   color: var(--black);
+   color: white;
 }
 
 .playlist .row .col .save-list button span{
@@ -871,50 +889,6 @@ section{
    flex: 3;
 }
 
-.playlist-progress {
-   flex: 1;
-   background: #fff;
-   padding: 15px;
-   border-radius: 10px;
-}
-
-.playlist-progress h3{
-   font-size: 1.7rem;
-   color: var(--black);
-   margin-bottom: 1rem;
-}
-
-.playlist-progress p {
-   margin: 8px 0;
-   font-size: 14px;
-}
-
-.playlist-progress i {
-   margin: 1rem 1rem 0;
-   font-size: 14px;
-}
-
-.playlist-progress a {
-   text-decoration: none;
-   color: #333;
-   pointer-events: auto;
-   cursor: pointer;
-   margin: 0 1rem;
-}
-
-.playlist-progress i,p:hover {
-   color: var(--main-color);
-}
-
-.playlist-progress .locked {
-   color: gray;
-}
-
-.playlist-progress .active {
-   color: var(--main-color);
-   font-weight: bold;
-}
-
 .watch-video .watch-container .video-details{
    background-color: var(--white);
    padding: 2rem;
@@ -990,6 +964,135 @@ section{
    margin-top: 0;
 }
 
+/* progress bar halaman playlist */
+/* .playlist-progress-main{
+} */
+
+.playlist-progress-main .row{
+   display: flex;
+   align-items: center;
+   gap: 5rem;
+   flex-wrap: wrap;
+   padding: 1.5rem 2rem;
+   background-color: var(--white);
+   border-radius: .5rem;
+}
+
+.playlist-progress-main .row .col{
+   flex: 1 1 40rem;
+}
+
+.playlist-progress-main h3{
+   font-size: 2rem;
+   color: var(--black);
+   margin-bottom: 1.5rem;
+   margin-top: 0;
+}
+
+.playlist-progress-bar-bg{
+   width: 100%;
+   height: 2.5rem;
+   background: var(--light-bg);
+   border-radius: 5rem;
+   overflow: hidden;
+}
+
+.playlist-progress-bar-fill{
+   height: 100%;
+   background: var(--main-color);
+   color: white;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 1.4rem;
+   font-weight: bold;
+   border-radius: 5rem;
+   line-height: 2.5rem;
+}
+
+.playlist-progress-info{
+   margin-top: 1rem;
+   font-size: 1.5rem;
+   color: var(--light-color);
+}
+
+/* progress bar halaman watch-content */
+.watch-video .watch-container{
+   display: flex;
+   align-items: flex-start;
+   gap: 3rem;
+   flex-wrap: wrap;
+}
+
+.watch-video .watch-container .video-details{
+   flex: 1 1 70rem;
+}
+
+.watch-video .watch-container .watch-playlist-progress{
+   flex: 1 1 15rem;
+   background: var(--white);
+   border-radius: .5rem;
+   padding: 2rem;
+   position: sticky;
+   top: 10rem;
+}
+
+.watch-playlist-progress h3{
+   font-size: 2rem;
+   color: var(--black);
+   margin-bottom: 1.5rem;
+}
+
+.watch-progress-bar-bg{
+   width: 100%;
+   height: 2.5rem;
+   background: var(--light-bg);
+   border-radius: 5rem;
+   overflow: hidden;
+   margin-bottom: 2rem;
+}
+
+.watch-progress-bar-fill{
+   height: 100%;
+   background: var(--main-color);
+   color: white;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 1.3rem;
+   font-weight: bold;
+   border-radius: 5rem;
+}
+
+.watch-playlist-progress p{
+   margin: 1rem 0;
+}
+
+.watch-playlist-progress p i{
+   margin-right: 1rem;
+   font-size: 1.5rem;
+   color: var(--main-color);
+}
+
+.watch-playlist-progress a{
+   color: var(--black);
+   font-size: 1.5rem;
+   line-height: 1.8;
+}
+
+.watch-playlist-progress a:hover{
+   color: var(--main-color);
+}
+
+.watch-playlist-progress .locked a{
+   color: #999;
+}
+
+.watch-playlist-progress .active{
+   color: var(--main-color);
+   font-weight: bold;
+}
+
 .button-group {
    display: flex;
    align-items: center;
@@ -997,18 +1100,33 @@ section{
 }
 
 .done-btn {
-   background-color: var(--main-color) !important;
-   color: var(--white);
+   background-color: var(--light-bg) !important;
+   color: var(--light-color);
    border: none;
    padding: 1rem 2rem;
    border-radius: .5rem;
    cursor: pointer;
    font-size: 1.6rem;
+   transition: .3s;
 }
 
 .done-btn:hover{
    background-color: var(--light-bg) !important;
    color: var(--black);
+}
+
+/* ketika sudah completed */
+.done-btn.completed{
+   background-color: var(--main-color) !important;
+   color: var(--black);
+   cursor: not-allowed;
+   opacity: .9;
+}
+
+/* supaya hover tidak berubah saat completed */
+.done-btn.completed:hover{
+   background-color: var(--main-color) !important;
+   color: var(--white);
 }
 
 .watch-video .watch-container .video-details .flex button{
@@ -1437,6 +1555,7 @@ section{
    flex-wrap: wrap;
    align-items: flex-end;
    gap: 1.5rem;
+   margin-bottom: 2rem;
 }
 
 .profile .details .box-container .box{
@@ -1473,6 +1592,141 @@ section{
 .profile .details .box-container .box .flex span{
    font-size: 1.5rem;
    color: var(--light-color);
+}
+
+.user .flex{
+   justify-content: space-between;
+   display: flex;
+}
+.user-level{
+   font-size: 1.7rem;
+   font-weight: bold;
+   color: var(--main-color);
+   margin-top: .5rem;
+}
+
+.user-xp{
+   font-size: 1.4rem;
+   color: var(--light-color);
+   margin-top: .3rem;
+}
+
+.xp-bar-bg{
+   width: 100%;
+   height: 1rem;
+   background: var(--light-bg);
+   border-radius: 5rem;
+   overflow: hidden;
+   margin-top: 1rem;
+}
+
+.xp-bar-fill{
+   height: 100%;
+   background: var(--main-color);
+   border-radius: 5rem;
+}
+
+.xp-text{
+   font-size: 1.2rem;
+   color: var(--light-color);
+   margin-top: .5rem;
+}
+
+.achievement-box{
+   margin: 1rem 0;
+   background: var(--white);
+   padding: 1rem 0.1rem;
+   border-radius: .5rem;
+}
+
+.achievement-box h3{
+   font-size: 2rem;
+   color: var(--black);
+   margin-bottom: 2rem;
+}
+
+.achievement-container{
+   display: flex;
+   flex-wrap: wrap;
+   gap: 1.5rem;
+}
+
+.achievement-item{
+   background: var(--light-bg);
+   padding: 1.5rem;
+   border-radius: .5rem;
+   text-align: center;
+   min-width: 12rem;
+}
+
+.achievement-item span{
+   font-size: 3rem;
+   display: block;
+   margin-bottom: 1rem;
+}
+
+.achievement-item p{
+   font-size: 1.4rem;
+   color: var(--black);
+}
+
+.leaderboard{
+   padding: 2rem;
+}
+
+.leaderboard-container{
+   display: flex;
+   flex-direction: column;
+   gap: 1.5rem;
+}
+
+.leaderboard-card{
+   background: var(--white);
+   border-radius: .5rem;
+   padding: 1.5rem 2rem;
+
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+
+   gap: 2rem;
+}
+
+.leaderboard-card .rank{
+   font-size: 2.5rem;
+   font-weight: bold;
+   min-width: 6rem;
+   text-align: center;
+}
+
+.leaderboard-card .user-info{
+   display: flex;
+   align-items: center;
+   gap: 1.5rem;
+   flex: 1;
+}
+
+.leaderboard-card .user-info img{
+   width: 6rem;
+   height: 6rem;
+   border-radius: 50%;
+   object-fit: cover;
+}
+
+.leaderboard-card .user-info h3{
+   font-size: 1.8rem;
+   color: var(--black);
+}
+
+.leaderboard-card .user-info p{
+   font-size: 1.4rem;
+   color: var(--light-color);
+}
+
+.leaderboard-card .xp{
+   font-size: 1.8rem;
+   font-weight: bold;
+   color: var(--main-color);
 }
 
 .form-container{
@@ -1610,7 +1864,7 @@ section{
    bottom: 0; right: 0; left: 0;
    background-color: var(--white);
    border-top: var(--border);
-   padding:2.5rem 2rem;
+   padding:1.5rem 2rem;
    text-align: center;
    color: var(--black);
    font-size: 2rem;
@@ -1665,6 +1919,32 @@ section{
 
    .header .flex .search-form{
       width: 100%;
+   }
+
+   .watch-video .watch-container{
+      flex-direction: column;
+   }
+
+   .watch-video .watch-container .video-details{
+      width: 100%;
+   }
+
+   .watch-video .watch-container .watch-playlist-progress{
+      width: 100%;
+      position: static;
+   }
+
+   .quick-select .box-container{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(25rem, 1fr));
+      gap: 1rem;
+   }
+
+   .profile .details .box-container .box{
+      background-color: var(--light-bg);
+      border-radius: .5rem;
+      padding: 2rem;
+      flex: 1 1 25rem;
    }
 
 }

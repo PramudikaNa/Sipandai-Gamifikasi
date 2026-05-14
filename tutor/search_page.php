@@ -1,13 +1,26 @@
 <?php
 
-require_once(BASE_PATH . '/components/connect.php');
+// require_once(BASE_PATH . '/components/connect.php');
 
-if(isset($_COOKIE['tutor_id'])){
-   $tutor_id = $_COOKIE['tutor_id'];
+// if(isset($_COOKIE['tutor_id'])){
+//    $tutor_id = $_COOKIE['tutor_id'];
+// }else{
+//    $tutor_id = '';
+//    header('location:tutor/login');
+// }
+
+include (BASE_PATH . '/components/connect.php');
+if (session_status() === PHP_SESSION_NONE) {
+   session_start();
+}
+
+if(isset($_SESSION['tutor_id'])){
+   $tutor_id = $_SESSION['tutor_id'];
 }else{
    $tutor_id = '';
-   header('location:tutor/login');
+   header('location:/sipandai/tutor/login');
 }
+
 
 if(isset($_POST['delete_video'])){
    $delete_id = $_POST['video_id'];
@@ -18,11 +31,19 @@ if(isset($_POST['delete_video'])){
       $delete_video_thumb = $conn->prepare("SELECT * FROM `content` WHERE id = ? LIMIT 1");
       $delete_video_thumb->execute([$delete_id]);
       $fetch_thumb = $delete_video_thumb->fetch(PDO::FETCH_ASSOC);
-      unlink('../uploaded_files/'.$fetch_thumb['thumb']);
+      $thumb_path = BASE_PATH . '/uploaded_files/' . $fetch_thumb['thumb'];
+      if(!empty($fetch_thumb['thumb']) && file_exists($thumb_path)){
+         unlink($thumb_path);
+      }
       $delete_video = $conn->prepare("SELECT * FROM `content` WHERE id = ? LIMIT 1");
       $delete_video->execute([$delete_id]);
       $fetch_video = $delete_video->fetch(PDO::FETCH_ASSOC);
-      unlink('../uploaded_files/'.$fetch_video['video']);
+      $video_path = BASE_PATH . '/uploaded_files/' . $fetch_video['video'];
+      if(!filter_var($fetch_video['video'], FILTER_VALIDATE_URL)){
+         if(!empty($fetch_video['video']) && file_exists($video_path)){
+            unlink($video_path);
+         }
+      }
       $delete_likes = $conn->prepare("DELETE FROM `likes` WHERE content_id = ?");
       $delete_likes->execute([$delete_id]);
       $delete_comments = $conn->prepare("DELETE FROM `comments` WHERE content_id = ?");
@@ -50,7 +71,10 @@ if(isset($_POST['delete_playlist'])){
    $delete_playlist_thumb = $conn->prepare("SELECT * FROM `playlist` WHERE id = ? LIMIT 1");
    $delete_playlist_thumb->execute([$delete_id]);
    $fetch_thumb = $delete_playlist_thumb->fetch(PDO::FETCH_ASSOC);
-   unlink('../uploaded_files/'.$fetch_thumb['thumb']);
+   $thumb_path = BASE_PATH . '/uploaded_files/' . $fetch_thumb['thumb'];
+   if(!empty($fetch_thumb['thumb']) && file_exists($thumb_path)){
+      unlink($thumb_path);
+   }
    $delete_bookmark = $conn->prepare("DELETE FROM `bookmark` WHERE playlist_id = ?");
    $delete_bookmark->execute([$delete_id]);
    $delete_playlist = $conn->prepare("DELETE FROM `playlist` WHERE id = ?");
@@ -80,51 +104,8 @@ if(isset($_POST['delete_playlist'])){
 </head>
 <body>
 
-<?php include '../components/tutor_header.php'; ?>
+<?php include './components/tutor_header.php'; ?>
    
-<section class="contents">
-
-   <h1 class="heading">contents</h1>
-
-   <div class="box-container">
-
-   <?php
-      if(isset($_POST['search']) or isset($_POST['search_btn'])){
-      $search = $_POST['search'];
-      $select_videos = $conn->prepare("SELECT * FROM `content` WHERE title LIKE '%{$search}%' AND tutor_id = ? ORDER BY date DESC");
-      $select_videos->execute([$tutor_id]);
-      if($select_videos->rowCount() > 0){
-         while($fecth_videos = $select_videos->fetch(PDO::FETCH_ASSOC)){ 
-            $video_id = $fecth_videos['id'];
-   ?>
-      <div class="box">
-         <div class="flex">
-            <div><i class="fas fa-dot-circle" style="<?php if($fecth_videos['status'] == 'active'){echo 'color:limegreen'; }else{echo 'color:red';} ?>"></i><span style="<?php if($fecth_videos['status'] == 'active'){echo 'color:limegreen'; }else{echo 'color:red';} ?>"><?= $fecth_videos['status']; ?></span></div>
-            <div><i class="fas fa-calendar"></i><span><?= $fecth_videos['date']; ?></span></div>
-         </div>
-         <img src="../uploaded_files/<?= $fecth_videos['thumb']; ?>" class="thumb" alt="">
-         <h3 class="title"><?= $fecth_videos['title']; ?></h3>
-         <form action="" method="post" class="flex-btn">
-            <input type="hidden" name="video_id" value="<?= $video_id; ?>">
-            <a href="/sipandai/tutor/update-content?get_id=<?= $video_id; ?>" class="option-btn">update</a>
-            <input type="submit" value="delete" class="delete-btn" onclick="return confirm('delete this video?');" name="delete_video">
-         </form>
-         <a href="/sipandai/tutor/view-content?get_id=<?= $video_id; ?>" class="btn">view content</a>
-      </div>
-   <?php
-         }
-      }else{
-         echo '<p class="empty">no contents founds!</p>';
-      }
-   }else{
-      echo '<p class="empty">please search something!</p>';
-   }
-   ?>
-
-   </div>
-
-</section>
-
 <section class="playlists">
 
    <h1 class="heading">playlists</h1>
@@ -134,8 +115,10 @@ if(isset($_POST['delete_playlist'])){
       <?php
       if(isset($_POST['search']) or isset($_POST['search_btn'])){
          $search = $_POST['search'];
-         $select_playlist = $conn->prepare("SELECT * FROM `playlist` WHERE title LIKE '%{$search}%' AND tutor_id = ? ORDER BY date DESC");
-         $select_playlist->execute([$tutor_id]);
+         $$search = filter_var($search, FILTER_SANITIZE_SPECIAL_CHARS);
+         $select_playlist = $conn->prepare("SELECT * FROM `playlist` WHERE title LIKE ? AND tutor_id = ? ORDER BY date DESC ");
+
+         $select_playlist->execute(["%{$search}%", $tutor_id]);
          if($select_playlist->rowCount() > 0){
          while($fetch_playlist = $select_playlist->fetch(PDO::FETCH_ASSOC)){
             $playlist_id = $fetch_playlist['id'];
@@ -157,7 +140,7 @@ if(isset($_POST['delete_playlist'])){
          <form action="" method="post" class="flex-btn">
             <input type="hidden" name="playlist_id" value="<?= $playlist_id; ?>">
             <a href="/sipandai/tutor/update-playlist?get_id=<?= $playlist_id; ?>" class="option-btn">update</a>
-            <input type="submit" value="delete_playlist" class="delete-btn" onclick="return confirm('delete this playlist?');" name="delete">
+            <input type="submit" value="delete_playlist" class="delete-btn" onclick="return confirm('delete this playlist?');" name="delete_playlist">
          </form>
          <a href="/sipandai/tutor/view-playlist?get_id=<?= $playlist_id; ?>" class="btn">view playlist</a>
       </div>
@@ -172,7 +155,52 @@ if(isset($_POST['delete_playlist'])){
    </div>
 </section>
 
-<?php include '../components/footer.php'; ?>
+<section class="contents">
+
+   <h1 class="heading">contents</h1>
+
+   <div class="box-container">
+
+   <?php
+      if(isset($_POST['search']) or isset($_POST['search_btn'])){
+      $search = $_POST['search'];
+      $search = filter_var($search, FILTER_SANITIZE_SPECIAL_CHARS);
+      $select_videos = $conn->prepare("SELECT * FROM `content` WHERE title LIKE ? AND tutor_id = ? ORDER BY date DESC");
+
+      $select_videos->execute(["%{$search}%", $tutor_id]);
+      if($select_videos->rowCount() > 0){
+         while($fetch_videos = $select_videos->fetch(PDO::FETCH_ASSOC)){ 
+            $video_id = $fetch_videos['id'];
+   ?>
+      <div class="box">
+         <div class="flex">
+            <div><i class="fas fa-dot-circle" style="<?php if($fetch_videos['status'] == 'active'){echo 'color:limegreen'; }else{echo 'color:red';} ?>"></i><span style="<?php if($fetch_videos['status'] == 'active'){echo 'color:limegreen'; }else{echo 'color:red';} ?>"><?= $fetch_videos['status']; ?></span></div>
+            <div><i class="fas fa-calendar"></i><span><?= $fetch_videos['date']; ?></span></div>
+         </div>
+         <img src="../uploaded_files/<?= $fetch_videos['thumb']; ?>" class="thumb" alt="">
+         <h3 class="title"><?= $fetch_videos['title']; ?></h3>
+         <form action="" method="post" class="flex-btn">
+            <input type="hidden" name="video_id" value="<?= $video_id; ?>">
+            <a href="/sipandai/tutor/update-content?get_id=<?= $video_id; ?>" class="option-btn">update</a>
+            <input type="submit" value="delete" class="delete-btn" onclick="return confirm('delete this video?');" name="delete_video">
+         </form>
+         <a href="/sipandai/tutor/view-content?get_id=<?= $video_id; ?>" class="btn">view content</a>
+      </div>
+   <?php
+         }
+      }else{
+         echo '<p class="empty">no contents found!</p>';
+      }
+   }else{
+      echo '<p class="empty">please search something!</p>';
+   }
+   ?>
+
+   </div>
+
+</section>
+
+<?php include './components/footer.php'; ?>
 
 <script src="../js/tutor_script.js"></script>
 
